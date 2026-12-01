@@ -1,0 +1,82 @@
+---
+import GitHub from '@tabler/icons/outline/brand-github.svg';
+import ArrowRight from '@tabler/icons/outline/arrow-right.svg';
+
+const title = 'Seagull Headquarters';
+const description = 'Where the flock lands.';
+const image = new URL('/bg.jpeg', Astro.site);
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		<title>{title}</title>
+		<link rel="canonical" href={Astro.site} />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={Astro.site} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={image} />
+		<meta property="og:image:width" content="1376" />
+		<meta property="og:image:height" content="768" />
+		<meta name="twitter:card" content="summary_large_image" />
+	</head>
+	<body>
+		<main>
+			<h1>Seagull<br />Headquarters</h1>
+			<p>{description}</p>
+			<a href="https://github.com/seagullhq">
+				<GitHub width="20" height="20" aria-hidden="true" />
+				GitHub
+				<ArrowRight width="20" height="20" aria-hidden="true" />
+			</a>
+		</main>
+	</body>
+</html>
+
+<style>
+	body {
+		margin: 0;
+		min-height: 100svh;
+		background: #6ab4d8 url('/bg.jpeg') 75% bottom / cover no-repeat;
+		color: #0b1f2e;
+		font-family: system-ui, sans-serif;
+	}
+	main {
+		padding: clamp(1.5rem, 7vw, 7rem);
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(2.5rem, 6vw, 5.5rem);
+		line-height: 1;
+		letter-spacing: -0.03em;
+	}
+	p {
+		font-size: 1.25rem;
+	}
+	a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.75rem 1.25rem;
+		border-radius: 99px;
+		background: #0b1f2e;
+		color: #fff;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	a:hover {
+		text-decoration: underline;
+	}
+	/* Portrait: anchor image to bottom so text sits on plain sky, clear of the bird. */
+	@media (orientation: portrait) {
+		body {
+			background-size: auto 60svh;
+		}
+	}
+</style>
