@@ -1,82 +1,484 @@
 ---
-import GitHub from '@tabler/icons/outline/brand-github.svg';
-import ArrowRight from '@tabler/icons/outline/arrow-right.svg';
+import { getCollection } from "astro:content";
+import ArrowUp from "@tabler/icons/outline/arrow-up.svg";
+import Star from "@tabler/icons/outline/star.svg";
+import GitHub from "@tabler/icons/outline/brand-github.svg";
+import Sky from "../assets/scene/sky.svg";
+import Birds from "../assets/scene/birds.svg";
+import Gull from "../assets/scene/gull.svg";
+import Wave1 from "../assets/scene/s1.svg";
+import Wave2 from "../assets/scene/s2.svg";
+import Wave3 from "../assets/scene/s3.svg";
+import ArrowRight from "@tabler/icons/outline/arrow-right.svg";
 
-const title = 'Seagull Headquarters';
-const description = 'Where the flock lands.';
-const image = new URL('/bg.jpeg', Astro.site);
+const title = "Seagull Headquarters";
+const description = "Where the flock lands.";
+const image = new URL("/bg.jpeg", Astro.site);
+
+const projects = (await getCollection("repos"))
+    .map((entry) => entry.data)
+    .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at)); // newest first
+
+// One level per repo, each darker than the last: from the sea's own colour down to near black.
+const shallow = [0x2a, 0x6a, 0x88];
+const deep = [0x06, 0x13, 0x1f];
+const mix = (t: number) =>
+    "#" +
+    shallow
+        .map((from, i) =>
+            Math.round(from + (deep[i] - from) * t)
+                .toString(16)
+                .padStart(2, "0"),
+        )
+        .join("");
+
+// Seeded, so the same repo always gets the same coastline.
+function random(seed: number) {
+    return () => {
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+/** One smooth wave: two sine swells with random length and phase, closed along the bottom. */
+function shape(seed: number) {
+    const next = random(seed * 7919 + 13);
+    const [width, height, step] = [1440, 120, 40];
+    const [long, short] = [700 + next() * 400, 280 + next() * 160];
+    const [a, b] = [next() * Math.PI * 2, next() * Math.PI * 2];
+    const point = (x: number): [number, number] => [
+        x,
+        66 +
+            14 * Math.sin((2 * Math.PI * x) / long + a) +
+            6 * Math.sin((2 * Math.PI * x) / short + b),
+    ];
+    const points: [number, number][] = [];
+    for (let x = 0; x <= width; x += step) points.push(point(x));
+    let d = `M0 ${height}L${points[0][0]} ${points[0][1].toFixed(1)}`;
+    for (let i = 1; i < points.length; i++) {
+        const [x1, y1] = points[i - 1];
+        const [x2, y2] = points[i];
+        d += `Q${x1} ${y1.toFixed(1)} ${(x1 + x2) / 2} ${((y1 + y2) / 2).toFixed(1)}`;
+    }
+    return d + `L${width} ${points.at(-1)![1].toFixed(1)}L${width} ${height}Z`;
+}
+
+// Each level fades from its own colour at the top towards the next level's, but stops short: the next coastline stays visible.
+const step = 0.8 / projects.length;
+const levels = projects.map((repo, i) => ({
+    repo,
+    color: mix(0.1 + step * i),
+    fade: mix(0.1 + step * (i + 0.6)),
+    wave: shape(i + 1),
+    depth: (i + 1) * 10,
+}));
+const floor = { color: mix(1), fade: "#02070c", wave: shape(projects.length + 1) };
+// Named scroll timelines, one per level, so a level can react to the next one sliding over it.
+const timelines = Array.from(
+    { length: projects.length + 1 },
+    (_, i) => `--lv${i}`,
+);
 ---
 
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" href="/favicon.ico" sizes="48x48" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="generator" content={Astro.generator} />
-		<meta name="description" content={description} />
-		<title>{title}</title>
-		<link rel="canonical" href={Astro.site} />
-		<meta property="og:type" content="website" />
-		<meta property="og:url" content={Astro.site} />
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
-		<meta property="og:image" content={image} />
-		<meta property="og:image:width" content="1376" />
-		<meta property="og:image:height" content="768" />
-		<meta name="twitter:card" content="summary_large_image" />
-	</head>
-	<body>
-		<main>
-			<h1>Seagull<br />Headquarters</h1>
-			<p>{description}</p>
-			<a href="https://github.com/seagullhq">
-				<GitHub width="20" height="20" aria-hidden="true" />
-				GitHub
-				<ArrowRight width="20" height="20" aria-hidden="true" />
-			</a>
-		</main>
-	</body>
+    <head>
+        <meta charset="utf-8" />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="generator" content={Astro.generator} />
+        <meta name="description" content={description} />
+        <title>{title}</title>
+        <link rel="canonical" href={Astro.site} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={Astro.site} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1376" />
+        <meta property="og:image:height" content="768" />
+        <meta name="twitter:card" content="summary_large_image" />
+    </head>
+    <body>
+        <header class="hero" id="top">
+            <div class="backdrop" aria-hidden="true">
+                <div class="scene">
+                    <Sky class="sky" />
+                    <Birds class="birds" />
+                    <div class="sea">
+                        <Wave1 class="swell s1" />
+                        <Wave2 class="swell s2" />
+                        <Wave3 class="swell s3" />
+                    </div>
+                    <Gull class="gull" />
+                </div>
+            </div>
+            <div class="intro">
+                <h1>
+                    Seagull
+                    <br />
+                    Headquarters
+                </h1>
+                <p>{description}</p>
+                <a href="https://github.com/seagullhq">
+                    <GitHub width="20" height="20" aria-hidden="true" />
+                    GitHub
+                    <ArrowRight width="20" height="20" aria-hidden="true" />
+                </a>
+            </div>
+        </header>
+        <main id="projects" style={`timeline-scope:${timelines.join(",")}`}>
+            <h2 class="sr-only">Projects</h2>
+            {levels.map(({ repo, color, fade, wave, depth }, i) => (
+                <>
+                    <section
+                        class="level"
+                        style={`--c:${color};--c2:${fade};view-timeline:${timelines[i]};--self:${timelines[i]};--next:${timelines[i + 1]}`}
+                    >
+                        <div class="water" aria-hidden="true">
+                            <svg
+                                class="edge"
+                                viewBox="0 0 1440 120"
+                                preserveAspectRatio="none"
+                            >
+                                <path d={wave} />
+                            </svg>
+                        </div>
+                        <a class="card" href={repo.html_url}>
+                            <span class="depth">{depth} m</span>
+                            <h3>{repo.name}</h3>
+                            {repo.description && <p>{repo.description}</p>}
+                            <span class="meta">
+                                {repo.language && <span>{repo.language}</span>}
+                                {repo.stargazers_count > 0 && (
+                                    <span>
+                                        <Star
+                                            width="16"
+                                            height="16"
+                                            aria-hidden="true"
+                                        />
+                                        {repo.stargazers_count}
+                                        <span class="sr-only"> stars</span>
+                                    </span>
+                                )}
+                            </span>
+                        </a>
+                    </section>
+                    <div class="rest" aria-hidden="true"></div>
+                </>
+            ))}
+            <footer
+                class="level floor"
+                style={`--c:${floor.color};--c2:${floor.fade};view-timeline:${timelines.at(-1)};--self:${timelines.at(-1)}`}
+            >
+                <div class="water" aria-hidden="true">
+                    <svg
+                        class="edge"
+                        viewBox="0 0 1440 120"
+                        preserveAspectRatio="none"
+                    >
+                        <path d={floor.wave} />
+                    </svg>
+                </div>
+                <a class="surface" href="#top">
+                    <ArrowUp width="20" height="20" aria-hidden="true" />
+                    Back to surface
+                </a>
+            </footer>
+        </main>
+        <script>
+            import "../scripts/surface";
+        </script>
+    </body>
 </html>
 
 <style>
-	body {
-		margin: 0;
-		min-height: 100svh;
-		background: #6ab4d8 url('/bg.jpeg') 75% bottom / cover no-repeat;
-		color: #0b1f2e;
-		font-family: system-ui, sans-serif;
-	}
-	main {
-		padding: clamp(1.5rem, 7vw, 7rem);
-	}
-	h1 {
-		margin: 0;
-		font-size: clamp(2.5rem, 6vw, 5.5rem);
-		line-height: 1;
-		letter-spacing: -0.03em;
-	}
-	p {
-		font-size: 1.25rem;
-	}
-	a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 0.75rem 1.25rem;
-		border-radius: 99px;
-		background: #0b1f2e;
-		color: #fff;
-		font-weight: 600;
-		text-decoration: none;
-	}
-	a:hover {
-		text-decoration: underline;
-	}
-	/* Portrait: anchor image to bottom so text sits on plain sky, clear of the bird. */
-	@media (orientation: portrait) {
-		body {
-			background-size: auto 60svh;
-		}
-	}
+    body {
+        margin: 0;
+        background: #1e546b;
+        color: #0b1f2e;
+        font-family: system-ui, sans-serif;
+    }
+    .hero {
+        position: relative;
+        /* The extra band at the bottom holds the end of the scene, which slips under the first wave. */
+        min-height: calc(100svh + 6rem);
+        background: #6cb6da; /* the sky, until the scene is there */
+    }
+    .backdrop {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        /* Repaints inside the scene never reach the rest of the page. */
+        contain: layout paint style;
+        z-index: 0;
+    }
+    /* Same framing as "background: 75% bottom / cover". */
+    .backdrop :global(.scene) {
+        --w: max(100vw, 100svh * 1376 / 768);
+        position: absolute;
+        bottom: 6rem;
+        left: calc((100vw - var(--w)) * 0.75);
+        width: var(--w);
+        aspect-ratio: 1376 / 768;
+    }
+    /* The scene is a stack of separate layers, so the browser can move each one on the GPU without repainting the others. */
+    .sea,
+    .backdrop :global(.scene svg) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+    }
+    .intro {
+        position: relative;
+        z-index: 1;
+        width: fit-content;
+        padding: clamp(1.5rem, 7vw, 7rem);
+    }
+    h1 {
+        margin: 0;
+        font-size: clamp(2.5rem, 6vw, 5.5rem);
+        line-height: 1;
+        letter-spacing: -0.03em;
+    }
+    .intro p {
+        font-size: 1.25rem;
+    }
+    .intro a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        border-radius: 99px;
+        background: #0b1f2e;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .intro a:hover {
+        text-decoration: underline;
+    }
+    /* Each repo is a level a screen tall: darker than the one above, with its own wavy coastline. */
+    #projects {
+        position: relative;
+        /* Only sideways: the first coastline must be free to overlap the sea above it. */
+        overflow-x: clip;
+        background: #1e546b;
+    }
+    .level {
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        min-height: 100svh;
+        padding: 6rem 1.5rem;
+        color: #e6f4fa;
+    }
+    .water {
+        position: absolute;
+        inset: 0;
+        /* Top = the colour the coastline above it is filled with, so the two meet without a seam. */
+        background: linear-gradient(var(--c), var(--c2));
+    }
+    /* The coastline sits on top of the fill, overlapping the level above it. */
+    .edge {
+        position: absolute;
+        /* 1px overlap hides the hairline seam between wave and fill. */
+        bottom: calc(100% - 1px);
+        left: 0;
+        width: 100%;
+        height: 6rem;
+        fill: var(--c);
+    }
+    /* Dark veil that thickens while the next level covers this one. */
+    .level::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #000;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        width: min(100%, 26rem);
+        margin-inline: max(0px, calc((100% - 64rem) / 2));
+        padding: 1.5rem;
+        border: 1px solid rgb(147 209 232 / 0.25);
+        border-radius: 1rem;
+        background: rgb(6 19 31 / 0.35);
+        color: inherit;
+        text-decoration: none;
+    }
+    .card:hover h3 {
+        text-decoration: underline;
+    }
+    a:focus-visible {
+        outline: 3px solid #f9a71e;
+        outline-offset: 2px;
+    }
+    .depth {
+        margin-bottom: 0.5rem;
+        color: #93d1e8;
+        font:
+            600 0.875rem ui-monospace,
+            monospace;
+    }
+    h3 {
+        margin: 0;
+        color: #fff;
+        font-size: 1.75rem;
+        overflow-wrap: anywhere;
+    }
+    .card p {
+        line-height: 1.5;
+    }
+    .meta,
+    .meta > span {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    .meta {
+        gap: 1rem;
+        margin-top: auto;
+        padding-top: 0.75rem;
+        color: #93d1e8;
+        font-size: 0.875rem;
+    }
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    @media (width >= 48rem) {
+        .level:nth-of-type(even) {
+            justify-content: flex-end;
+        }
+    }
+    .floor {
+        justify-content: center;
+    }
+    .rest {
+        display: none;
+    }
+    .surface {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #93d1e8;
+        font-weight: 600;
+    }
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(40px);
+        }
+    }
+    @keyframes veil {
+        to {
+            opacity: 0.55;
+        }
+    }
+    /* Scrolling out of the hero, the sea rises faster than the gull and the birds lag behind: we sink into the water. */
+    @keyframes sink {
+        to {
+            translate: var(--slide, 0px) var(--shift);
+        }
+    }
+    @keyframes shrink {
+        to {
+            scale: 0.92;
+        }
+    }
+    /* Everything below is optional: without it, or with reduced motion, the levels simply stack. */
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
+        /* The covered level stays pinned and the next one slides over it: that is the parallax. */
+        .level {
+            position: sticky;
+            top: 0;
+        }
+        /* Rest stop: while this empty stretch scrolls by, the pinned level fills the screen alone, with no wave in sight.
+           A spacer, not a margin: a margin would count towards where the sticky level is released. */
+        .rest {
+            display: block;
+            height: 80svh;
+        }
+        /* Longhands on purpose: the build minifier folds timelines into the shorthand, which Firefox rejects. */
+        @supports (animation-timeline: view()) {
+            :global(.scene :is(.birds, .gull, .sea, .swell)) {
+                will-change: translate;
+                animation-name: sink;
+                animation-timing-function: linear;
+                animation-fill-mode: both;
+                /* Page scroll rather than the hero's own box, which is taller than the screen and ranges differently per browser. */
+                animation-timeline: scroll(root);
+                animation-range: 0 100svh;
+            }
+            :global(.scene .birds) {
+                --shift: 12svh;
+            }
+            :global(.scene .gull) {
+                --shift: 2svh;
+            }
+            :global(.scene .sea) {
+                --shift: -6svh;
+            }
+            /* Bands inside the sea: they fall behind the page one after another and slide sideways in opposite directions,
+               so the waves stay on screen for longer instead of leaving early. */
+            :global(.scene .s1) {
+                --shift: 0px;
+            }
+            :global(.scene .s2) {
+                --shift: 6svh;
+                --slide: 32px;
+            }
+            :global(.scene .s3) {
+                --shift: 14svh;
+                --slide: -48px;
+            }
+            .level:not(.floor)::after {
+                animation-name: veil;
+                animation-timing-function: linear;
+                animation-fill-mode: both;
+                animation-timeline: var(--next);
+                animation-range: entry 0% entry 100%;
+            }
+            .card {
+                animation-name: rise, shrink;
+                animation-timing-function: linear;
+                animation-fill-mode: both;
+                animation-timeline: var(--self), var(--next);
+                animation-range:
+                    entry 30% entry 100%,
+                    entry 0% entry 100%;
+            }
+            .surface {
+                animation-name: rise;
+                animation-timing-function: linear;
+                animation-fill-mode: both;
+                animation-timeline: var(--self);
+                animation-range: entry 30% entry 100%;
+            }
+        }
+    }
+    /* Portrait: anchor the scene to the bottom so the text sits on plain sky, clear of the bird. */
+    @media (orientation: portrait) {
+        .backdrop :global(.scene) {
+            --w: calc(60svh * 1376 / 768);
+        }
+    }
 </style>
