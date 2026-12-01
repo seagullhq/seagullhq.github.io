@@ -1,0 +1,22 @@
+---
+import "../styles/project.css";
+import ArrowLeft from "~icons/tabler/arrow-left";
+import Base from "./Base.astro";
+
+interface Props {
+    title: string;
+    description: string;
+    path: string;
+}
+---
+
+<Base {...Astro.props}>
+    <main class="project">
+        <nav>
+            <a class="back" href="/">
+                <ArrowLeft aria-hidden="true" /> Back to the sea
+            </a>
+        </nav>
+        <slot />
+    </main>
+</Base>

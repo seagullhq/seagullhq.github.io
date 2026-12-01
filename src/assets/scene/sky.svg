@@ -1,11 +1,2 @@
-<svg width="1376" height="768" viewBox="0 0 1376 768" fill="none" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="525">
-<stop stop-color="#6cb6da"/>
-<stop offset="1" stop-color="#4b90b3"/>
-</linearGradient>
-</defs>
-<!-- Reaches far past the frame on every side. At the bottom it runs well behind the first sea band (the horizon is
-     wavy, so a straight edge on the horizon line would leave gaps); the gradient ends at the horizon and stays flat below. -->
-<rect x="-3000" y="-3000" width="7400" height="3600" fill="url(#sky)"/>
-</svg>
+<svg class="sky" viewBox="0 0 1376 768" fill="none"><defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="525"><stop stop-color="#6cb6da"/><stop offset="1" stop-color="#4b90b3"/></linearGradient></defs><!-- Reaches far past the frame on every side. At the bottom it runs well behind the first sea band (the horizon is
+     wavy, so a straight edge on the horizon line would leave gaps); the gradient ends at the horizon and stays flat below. --><rect x="-3000" y="-3000" width="7400" height="3600" fill="url(#sky)"/></svg>

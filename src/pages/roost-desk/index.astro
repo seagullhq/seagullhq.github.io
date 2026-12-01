@@ -1,0 +1,99 @@
+---
+import Project from "../../layouts/Project.astro";
+import BookIcon from "~icons/tabler/book-2";
+import Copy from "~icons/tabler/copy";
+import GitHub from "~icons/tabler/brand-github";
+
+const title = "roost-desk — Seagull Headquarters";
+const description =
+    "A self-hosted server control panel, fast and lightweight: one Go binary with the web app inside.";
+
+const install =
+    "curl -fsSL https://seagullhq.github.io/roost-desk/install.sh | sudo sh";
+
+// What the panel does today, from the project's README.
+const features = [
+    ["Services", "From Git, a Docker image or Compose file, a template or a static folder, on Docker or Podman."],
+    ["Domains and SSL", "A form and a Caddyfile editor, with certificates validated through the DNS."],
+    ["Sites", "Static and PHP, served by Caddy, nginx or Apache."],
+    ["Databases", "Database and cache services from templates, and a manager with tables, rows and SQL."],
+    ["Files", "Browse, edit code, upload, and a trash."],
+    ["Terminal", "A shell on the server or inside a service."],
+    ["Monitoring", "CPU and RAM of the last hour, uptime, load, and the system logs."],
+    ["Backups", "Copies of services and of the panel, with restore."],
+    ["Firewall", "The ports of the server, through UFW."],
+    ["Email and cron", "Sending with Postfix and DKIM, and scheduled commands with history."],
+];
+
+const light = [
+    ["1", "binary, with the web app inside"],
+    ["~120 KB", "to open the panel, compressed"],
+    ["0", "compression work while it runs"],
+];
+---
+
+<Project title={title} description={description} path="/roost-desk/">
+        <header>
+            <p class="eyebrow">seagullhq / roost-desk</p>
+            <h1>roost-desk</h1>
+            <p class="lead">
+                A self-hosted server control panel, inspired by Plesk and borrowing the best ideas
+                from deploy platforms like Coolify and Dokploy. One panel for classic hosting
+                (sites, domains, SSL) and for Git or container based deployments.
+            </p>
+            <p class="tags">
+                <span class="tag">Go</span>
+                <span class="tag">TypeScript</span>
+                <span class="tag soft">Early stage</span>
+            </p>
+        </header>
+
+        <section aria-labelledby="install">
+            <h2 id="install">Install it</h2>
+            <p>On Ubuntu or Debian with systemd, x86_64 or arm64. Run it again to upgrade.</p>
+            <div class="command">
+                <code>{install}</code>
+                <button type="button" data-copy={install}>
+                    <Copy aria-hidden="true" />
+                    <span>Copy</span>
+                </button>
+            </div>
+            <p class="warning">
+                The panel runs as root and uses plain HTTP: open it only from a trusted network.
+            </p>
+        </section>
+
+        <section aria-labelledby="light">
+            <h2 id="light">Fast and light first</h2>
+            <p>A control panel should leave the server's resources to the apps it manages.</p>
+            <ul class="numbers">
+                {light.map(([value, label]) => (
+                    <li><strong>{value}</strong> {label}</li>
+                ))}
+            </ul>
+        </section>
+
+        <section aria-labelledby="features">
+            <h2 id="features">What it does</h2>
+            <ul class="features">
+                {features.map(([name, text]) => (
+                    <li>
+                        <h3>{name}</h3>
+                        <p>{text}</p>
+                    </li>
+                ))}
+            </ul>
+        </section>
+
+        <footer>
+            <a class="button" href="https://github.com/seagullhq/roost-desk">
+                <GitHub aria-hidden="true" /> Source on GitHub
+            </a>
+            <a class="button ghost" href="https://github.com/seagullhq/roost-desk/tree/main/docs">
+                <BookIcon aria-hidden="true" /> Documentation
+            </a>
+        </footer>
+    <script>
+        import "../../scripts/copy";
+    </script>
+</Project>

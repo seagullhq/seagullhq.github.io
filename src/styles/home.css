@@ -1,0 +1,329 @@
+body {
+    margin: 0;
+    background: #1e546b;
+    color: #0b1f2e;
+    font-family: system-ui, sans-serif;
+}
+.hero {
+    position: relative;
+    /* The extra band at the bottom holds the end of the scene, which slips under the first wave. */
+    min-height: calc(100svh + 6rem);
+    background: #6cb6da; /* the sky, until the scene is there */
+}
+.backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    /* Repaints inside the scene never reach the rest of the page. */
+    contain: layout paint style;
+    z-index: 0;
+}
+/* Same framing as "background: 75% bottom / cover". */
+.backdrop .scene {
+    --w: max(100vw, 100svh * 1376 / 768);
+    position: absolute;
+    bottom: 6rem;
+    left: calc((100vw - var(--w)) * 0.75);
+    width: var(--w);
+    aspect-ratio: 1376 / 768;
+}
+/* The scene is a stack of separate layers, so the browser can move each one on the GPU without repainting the others. */
+.sea,
+.backdrop .scene svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.intro {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    padding: clamp(1.5rem, 7vw, 7rem);
+}
+h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+.intro p {
+    font-size: 1.25rem;
+}
+.intro a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 99px;
+    background: #0b1f2e;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+.intro a:hover {
+    text-decoration: underline;
+}
+/* Each repo is a level a screen tall: darker than the one above, with its own wavy coastline. */
+#projects {
+    position: relative;
+    /* Only sideways: the first coastline must be free to overlap the sea above it. */
+    overflow-x: clip;
+    background: #1e546b;
+}
+.level {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding: 6rem 1.5rem;
+    color: #e6f4fa;
+}
+.water {
+    position: absolute;
+    inset: 0;
+    /* Top = the colour the coastline above it is filled with, so the two meet without a seam. */
+    background: linear-gradient(var(--c), var(--c2));
+}
+/* The coastline sits on top of the fill, overlapping the level above it. */
+.edge {
+    position: absolute;
+    /* 1px overlap hides the hairline seam between wave and fill. */
+    bottom: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    height: 6rem;
+    fill: var(--c);
+}
+/* Dark veil that thickens while the next level covers this one. */
+.level::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+}
+/* A foam-coloured panel on the dark water: same round shapes and dark pills as the hero. */
+.content {
+    position: relative;
+    width: min(100%, 56rem);
+    margin-inline: auto;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem;
+}
+/* Wide screens: the two cards of a level sit on opposite sides, one lower than the other, and swap from level to level. */
+@media (width >= 48rem) {
+    .cards {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+    .card {
+        width: min(100%, 26rem);
+    }
+    .card:nth-child(1),
+    .level:nth-of-type(even) .card:nth-child(2) {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        margin-top: 0;
+    }
+    .card:nth-child(2),
+    .level:nth-of-type(even) .card:nth-child(1) {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        margin-top: 6rem;
+    }
+}
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    background: linear-gradient(#f6fcff, #d3ebf6);
+    color: #0b1f2e;
+    text-decoration: none;
+    box-shadow: 0 2rem 3rem -1.5rem rgb(0 0 0 / 0.55);
+}
+.card:hover h3 {
+    text-decoration: underline;
+}
+a:focus-visible {
+    outline: 3px solid #f9a71e;
+    outline-offset: 3px;
+}
+.tag {
+    width: fit-content;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: 99px;
+    background: rgb(11 31 46 / 0.08);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+.depth {
+    margin-bottom: 1rem;
+    background: #0b1f2e;
+    color: #93d1e8;
+    font-family: ui-monospace, monospace;
+}
+h3 {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+.card p {
+    margin: 0;
+    color: #36505f;
+    line-height: 1.5;
+}
+.foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+}
+.stars {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+}
+.stars svg {
+    color: #f9a71e;
+}
+.open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+    padding: 0.5rem 1rem;
+    border-radius: 99px;
+    background: #0b1f2e;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.floor {
+    justify-content: center;
+}
+.rest {
+    display: none;
+}
+.surface {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #93d1e8;
+    font-weight: 600;
+}
+/* The cards of a level shrink and fade away while the next level slides over them. */
+@keyframes leave {
+    to {
+        opacity: 0;
+        scale: 0.9;
+    }
+}
+@keyframes veil {
+    to {
+        opacity: 0.55;
+    }
+}
+/* Scrolling out of the hero, the sea rises faster than the gull and the birds lag behind: we sink into the water. */
+@keyframes sink {
+    to {
+        translate: var(--slide, 0px) var(--shift);
+    }
+}
+/* Everything below is optional: without it, or with reduced motion, the levels simply stack. */
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+    /* The covered level stays pinned and the next one slides over it: that is the parallax. */
+    .level {
+        position: sticky;
+        top: 0;
+    }
+    /* Rest stop: while this empty stretch scrolls by, the pinned level fills the screen alone, with no wave in sight.
+       A spacer, not a margin: a margin would count towards where the sticky level is released. */
+    .rest {
+        display: block;
+        height: 80svh;
+    }
+    /* Longhands on purpose: the build minifier folds timelines into the shorthand, which Firefox rejects. */
+    @supports (animation-timeline: view()) {
+        .scene :is(.birds, .gull, .sea, .swell) {
+            will-change: translate;
+            animation-name: sink;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            /* Page scroll rather than the hero's own box, which is taller than the screen and ranges differently per browser. */
+            animation-timeline: scroll(root);
+            animation-range: 0 100svh;
+        }
+        .scene .birds {
+            --shift: 12svh;
+        }
+        .scene .gull {
+            --shift: 2svh;
+        }
+        .scene .sea {
+            --shift: -6svh;
+        }
+        /* Bands inside the sea: they fall behind the page one after another and slide sideways in opposite directions,
+           so the waves stay on screen for longer instead of leaving early. */
+        .scene .s1 {
+            --shift: 0px;
+        }
+        .scene .s2 {
+            --shift: 6svh;
+            --slide: 32px;
+        }
+        .scene .s3 {
+            --shift: 14svh;
+            --slide: -48px;
+        }
+        .level:not(.floor)::after {
+            animation-name: veil;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: var(--next);
+            animation-range: entry 0% entry 100%;
+        }
+        .content {
+            animation-name: leave;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: var(--next);
+            animation-range: entry 0% entry 80%;
+        }
+    }
+}
+/* Portrait: anchor the scene to the bottom so the text sits on plain sky, clear of the bird. */
+@media (orientation: portrait) {
+    .backdrop .scene {
+        --w: calc(60svh * 1376 / 768);
+    }
+}

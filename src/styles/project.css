@@ -1,0 +1,194 @@
+body {
+    margin: 0;
+    background: #d3ebf6;
+    color: #0b1f2e;
+    font-family: system-ui, sans-serif;
+}
+
+/* The whole page is the roost-desk card, opened: same foam panel, same dark pills. */
+.project {
+    box-sizing: border-box;
+    min-height: 100svh;
+    padding: 2rem max(1.5rem, calc((100vw - 52rem) / 2)) 5rem;
+    background: linear-gradient(#f6fcff, #d3ebf6);
+}
+.project > * + * {
+    margin-top: 3rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .project {
+        animation: arrive 0.45s ease-out;
+    }
+    @keyframes arrive {
+        from {
+            opacity: 0;
+        }
+    }
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid #f9a71e;
+    outline-offset: 3px;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+}
+.back:hover {
+    text-decoration: underline;
+}
+
+.eyebrow {
+    margin: 0 0 1rem;
+    color: #36505f;
+    font: 600 0.875rem ui-monospace, monospace;
+}
+h1 {
+    margin: 0;
+    font-size: clamp(2.75rem, 9vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+.lead {
+    max-width: 40rem;
+    margin: 1.25rem 0;
+    color: #36505f;
+    font-size: 1.25rem;
+    line-height: 1.5;
+}
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+}
+.tag {
+    padding: 0.25rem 0.75rem;
+    border-radius: 99px;
+    background: #0b1f2e;
+    color: #93d1e8;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+.tag.soft {
+    background: rgb(11 31 46 / 0.08);
+    color: inherit;
+}
+
+h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+}
+section > p {
+    max-width: 40rem;
+    margin: 0 0 1rem;
+    color: #36505f;
+    line-height: 1.5;
+}
+
+.command {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    border-radius: 1.25rem;
+    background: #0b1f2e;
+    color: #e6f4fa;
+}
+.command code {
+    min-width: 0;
+    overflow-x: auto;
+    font: 0.9375rem ui-monospace, monospace;
+    white-space: nowrap;
+}
+.command button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 99px;
+    background: #93d1e8;
+    color: #0b1f2e;
+    font: 600 0.875rem system-ui, sans-serif;
+    cursor: pointer;
+}
+.command button:hover {
+    background: #b6e0f0;
+}
+.warning {
+    margin-top: 1rem;
+    padding-left: 1rem;
+    border-left: 4px solid #f9a71e;
+}
+
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.numbers strong {
+    display: block;
+    font-size: 2.25rem;
+    letter-spacing: -0.03em;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+.features li {
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    background: rgb(255 255 255 / 0.65);
+}
+.features h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.125rem;
+}
+.features p {
+    margin: 0;
+    color: #36505f;
+    line-height: 1.5;
+}
+
+footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 99px;
+    background: #0b1f2e;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+.button.ghost {
+    background: transparent;
+    color: inherit;
+    box-shadow: inset 0 0 0 2px #0b1f2e;
+}
+.button:hover {
+    text-decoration: underline;
+}

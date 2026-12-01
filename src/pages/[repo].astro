@@ -1,0 +1,51 @@
+---
+import { getCollection } from "astro:content";
+import type { InferGetStaticPropsType } from "astro";
+import GitHub from "~icons/tabler/brand-github";
+import Project from "../layouts/Project.astro";
+
+// One page per repo. Those with a page of their own, written by hand in a folder (like roost-desk/), are left out:
+// a written page would win anyway, but there is no point in building the other one.
+export async function getStaticPaths() {
+    const own = new Set(
+        Object.keys(import.meta.glob("./*/index.astro")).map((file) => file.split("/")[1]),
+    );
+    const repos = await getCollection("repos");
+
+    return repos
+        .filter(({ id }) => !own.has(id))
+        .map(({ data }) => ({ params: { repo: data.name }, props: { repo: data } }));
+}
+
+const { repo } = Astro.props as InferGetStaticPropsType<typeof getStaticPaths>;
+
+const description = repo.description ?? `${repo.name}, a project by seagullhq.`;
+const pushed = new Date(repo.pushed_at).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+});
+---
+
+<Project title={`${repo.name} — Seagull Headquarters`} description={description} path={`/${repo.name}/`}>
+    <header>
+        <p class="eyebrow">seagullhq / {repo.name}</p>
+        <h1>{repo.name}</h1>
+        <p class="lead">{repo.description ?? "No description yet."}</p>
+    </header>
+
+    <section aria-label="At a glance">
+        <ul class="numbers">
+            {repo.language && <li><strong>{repo.language}</strong> main language</li>}
+            <li><strong>{repo.stargazers_count}</strong> {repo.stargazers_count === 1 ? "star" : "stars"}</li>
+            <li><strong>{pushed}</strong> last push</li>
+        </ul>
+    </section>
+
+    <footer>
+        <a class="button" href={repo.html_url}>
+            <GitHub aria-hidden="true" /> Source on GitHub
+        </a>
+    </footer>
+</Project>

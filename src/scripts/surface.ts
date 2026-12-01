@@ -1,4 +1,6 @@
 // "Back to surface": the browser's own smooth scroll is too quick over a page this long, so ease it over a few seconds.
+export {}; // a module, so its names stay its own
+
 const link = document.querySelector<HTMLAnchorElement>('.surface');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
