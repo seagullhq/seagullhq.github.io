@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
     title: string;
@@ -31,8 +32,13 @@ const image = new URL("/og.jpg", Astro.site);
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="A seagull screaming over the sea" />
         <meta name="twitter:card" content="summary_large_image" />
+        <ClientRouter />
     </head>
     <body>
         <slot />
+        <script>
+            // Cards and the sea: loaded on every page, so the home page works however it was reached.
+            import "../scripts/open";
+        </script>
     </body>
 </html>

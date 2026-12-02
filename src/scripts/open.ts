@@ -1,9 +1,12 @@
-// Cards that have a page of their own: tilt, then zoom into the card's white until it fills the screen, then go there.
+// Cards that have a page of their own: the card lifts, then sinks into the water and the sea rises over the page.
+// The page then changes without a reload (Astro's ClientRouter); the sea carries on over the new page (see sea.ts).
+import { navigate } from "astro:transitions/client";
+import { buildSea, carryOver, rise } from "./sea";
+
 export {}; // a module, so its names stay its own
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-const TILT = 320; // ms before the zoom starts
-const TOTAL = 1100; // ms until we leave the page
+const TOTAL = 2200; // ms until we leave the page
 
 let busy = false;
 
@@ -29,63 +32,55 @@ function open(card: HTMLAnchorElement) {
     document.body.append(clone);
     card.style.visibility = "hidden";
 
-    // Cards on the left tilt the other way from those on the right, as if both turned towards the middle.
-    const side = rect.left + rect.width / 2 < innerWidth / 2 ? -1 : 1;
+    // The colour of the level below the card (the one it sinks into), so the sea matches what is under it.
+    let below = card.closest<HTMLElement>(".level")?.nextElementSibling ?? null;
+    while (below && !below.classList.contains("level")) below = below.nextElementSibling;
+    const own = card.closest<HTMLElement>(".level") ?? card;
+    const color = getComputedStyle(below ?? own).getPropertyValue("--c").trim() || "#2a6a88";
+    const sea = buildSea(color);
 
-    // Zoom towards an empty, white corner of the card, so the text flies out of the way.
-    const [ox, oy] = [rect.width * (side < 0 ? 0.15 : 0.85), rect.height * 0.2];
-    // Enough to put the card's edges well past the screen's: the corners are rounded, and zoomed ten times a 24px
-    // radius becomes an arc of 240px, which would leave a corner of the page behind it uncovered.
-    const scale =
-        Math.max(
-            innerWidth / 2 / Math.min(ox, rect.width - ox),
-            innerHeight / 2 / Math.min(oy, rect.height - oy),
-        ) * 1.6;
-    // Where the card is moved so that point ends up in the middle of the screen.
-    const tx = innerWidth / 2 - (rect.left + rect.width / 2) - scale * (ox - rect.width / 2);
-    const ty = innerHeight / 2 - (rect.top + rect.height / 2) - scale * (oy - rect.height / 2);
-
-    const tilt = `perspective(900px) rotateX(9deg) rotateY(${-13 * side}deg) scale(1.04)`;
+    // Lift a little, then sink, turning as it goes under.
+    // Start from the card's own resting angle (--rot from the layout), so there's no jump.
+    const rest = parseFloat(card.style.getPropertyValue("--rot")) || 0;
+    clone.style.rotate = "none";
+    const sink = innerHeight * 0.8;
     const animation = clone.animate(
         [
-            { transform: "perspective(900px) rotateX(0) rotateY(0)", easing: "cubic-bezier(0.3, 0.7, 0.3, 1)" },
-            { transform: tilt, offset: TILT / TOTAL, easing: "cubic-bezier(0.65, 0, 0.9, 0.45)" },
-            { transform: `perspective(900px) translate(${tx}px, ${ty}px) scale(${scale})` },
+            { transform: `rotate(${rest}deg)`, opacity: 1, filter: "blur(0)" },
+            { transform: `translateY(-14px) rotate(${rest - 1.5}deg)`, opacity: 1, filter: "blur(0)", offset: 0.22 },
+            { transform: `translateY(${sink}px) rotate(${rest + 7}deg)`, opacity: 0, filter: "blur(6px)" },
         ],
-        { duration: TOTAL, fill: "forwards" },
+        { duration: TOTAL, easing: "cubic-bezier(0.5, 0, 0.7, 1)", fill: "forwards" },
     );
+    // It starts only after the card has sunk on its own for a while, so the card's own motion can be seen.
+    rise(sea, TOTAL * 0.6, TOTAL * 0.3);
 
-    // The text stays readable while the card tilts, then fades as the zoom speeds up: blown up ten times it would only be a blur.
-    for (const part of clone.children) {
-        part.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: 560,
-            delay: TILT,
-            easing: "cubic-bezier(0.4, 0, 1, 1)",
-            fill: "forwards",
-        });
-    }
-
-    animation.finished.then(() => location.assign(card.href));
-
-    // Coming back (back button, restored from memory): put the card back as it was.
-    addEventListener(
-        "pageshow",
-        (event) => {
-            if (!event.persisted) return;
-            clone.remove();
-            card.style.visibility = "";
-            busy = false;
-        },
-        { once: true },
-    );
-}
-
-for (const card of document.querySelectorAll<HTMLAnchorElement>("a[data-zoom]")) {
-    card.addEventListener("click", (event) => {
-        const plain = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-        if (!plain || still.matches || busy) return; // open normally
-        event.preventDefault();
-        busy = true;
-        open(card);
+    animation.finished.then(() => {
+        sessionStorage.setItem("home-scroll", String(scrollY)); // where the home page should come back to
+        carryOver(sea);
+        navigate(card.href);
     });
 }
+
+// Every page swap brings new cards, so the listeners are attached again each time.
+document.addEventListener("astro:page-load", () => {
+    busy = false;
+    for (const card of document.querySelectorAll<HTMLAnchorElement>("a[data-zoom]")) {
+        card.addEventListener("click", (event) => {
+            const plain = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+            if (!plain || still.matches || busy) return; // open normally
+            event.preventDefault();
+            busy = true;
+            open(card);
+        });
+    }
+});
+
+// Coming back to the home page (from a card, or from "Back to the sea"): scroll to where the cards were left.
+document.addEventListener("astro:after-swap", () => {
+    if (location.pathname !== "/") return; // only the home page; the project page keeps the value for the way back
+    const y = sessionStorage.getItem("home-scroll");
+    if (y === null) return;
+    sessionStorage.removeItem("home-scroll");
+    scrollTo(0, Number(y));
+});

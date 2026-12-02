@@ -74,13 +74,25 @@ const groups = Array.from(
     (_, i) => projects.slice(i * PER_LEVEL, (i + 1) * PER_LEVEL),
 );
 const step = 0.8 / groups.length;
-const levels = groups.map((group, i) => ({
-    group,
-    color: mix(0.1 + step * i),
-    fade: mix(0.1 + step * (i + 0.6)),
-    wave: shape(i + 1),
-    depth: (i + 1) * 10,
-}));
+// Seeded, so each build keeps the same loose arrangement: cards scatter across the level instead of lining up.
+const levels = groups.map((group, i) => {
+    const jitter = random((i + 1) * 7919 + 31);
+    return {
+        group,
+        color: mix(0.1 + step * i),
+        fade: mix(0.1 + step * (i + 0.6)),
+        wave: shape(i + 1),
+        depth: (i + 1) * 10,
+        // First card always goes left (12-col grid, cols 1-6), second always right (cols 7-12).
+        offsets: group.map((_, j) => ({
+            col: j === 0 ? 1 + Math.floor(jitter() * 3) : 7 + Math.floor(jitter() * 3),
+            lift: (jitter() * 12).toFixed(2),
+            width: (17 + jitter() * 6).toFixed(2),
+            rot: ((jitter() - 0.5) * 16).toFixed(2),
+            frac: jitter().toFixed(2),
+        })),
+    };
+});
 const floor = { color: mix(1), fade: "#02070c", wave: shape(groups.length + 1) };
 // Named scroll timelines, one per level, so a level can react to the next one sliding over it.
 const timelines = Array.from(
@@ -119,7 +131,7 @@ const timelines = Array.from(
         </header>
         <main id="projects" style={`timeline-scope:${timelines.join(",")}`}>
             <h2 class="sr-only">Projects</h2>
-            {levels.map(({ group, color, fade, wave, depth }, i) => (
+            {levels.map(({ group, color, fade, wave, depth, offsets }, i) => (
                 <>
                     <section
                         class="level"
@@ -137,11 +149,12 @@ const timelines = Array.from(
                         <div class="content">
                             <p class="tag depth">{depth} m</p>
                             <div class="cards">
-                                {group.map((repo) => (
+                                {group.map((repo, j) => (
                                     <a
                                         class="card"
                                         href={`/${repo.name}/`}
                                         data-zoom
+                                        style={`--lift:${offsets[j].lift}rem;--w:${offsets[j].width}rem;--col:${offsets[j].col};--rot:${offsets[j].rot}deg;--frac:${offsets[j].frac}`}
                                     >
                                         {repo.language && (
                                             <span class="tag">{repo.language}</span>
@@ -190,6 +203,5 @@ const timelines = Array.from(
         </main>
         <script>
             import "../scripts/surface";
-            import "../scripts/open";
         </script>
 </Base>
